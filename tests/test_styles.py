@@ -6,7 +6,8 @@ from neondrop.analysis import analyze
 from neondrop.render import RenderOptions, iter_frames
 from neondrop.styles import Style, available_styles, get_style, register
 
-BUILTIN = ["neon-pulse", "shockwave", "laser-storm", "particle-burst", "glitch", "smoke-club"]
+BUILTIN = ["neon-pulse", "shockwave", "laser-storm", "particle-burst", "glitch", "smoke-club",
+           "hyperdrive", "synthwave", "thunderstrike", "vortex", "kaleidoscope", "supernova"]
 
 
 def test_all_builtin_styles_are_registered():

@@ -85,3 +85,21 @@ def value_noise(size: tuple[int, int], octaves: int = 4, seed: int = 0) -> np.nd
         amp *= 0.5
     acc /= total
     return (acc - acc.min()) / max(1e-6, acc.max() - acc.min())
+
+
+def zoom(img: Image.Image, factor: float) -> Image.Image:
+    """Zoom into the center (factor > 1). Used for the "punch" on kicks."""
+    if factor <= 1.001:
+        return img
+    w, h = img.size
+    cw, ch = w / factor, h / factor
+    box = ((w - cw) / 2, (h - ch) / 2, (w + cw) / 2, (h + ch) / 2)
+    return img.resize((w, h), Image.BILINEAR, box=box)
+
+
+def flash(img: Image.Image, color: tuple[int, int, int], amount: float) -> Image.Image:
+    """Add a full-screen flash of `color` scaled by `amount` (0..1)."""
+    if amount <= 0.01:
+        return img
+    c = tuple(min(255, int(v * amount)) for v in color)
+    return ImageChops.add(img, Image.new("RGB", img.size, c))

@@ -17,7 +17,8 @@ from importlib.metadata import entry_points
 from neondrop.styles.base import FrameContext, LogoTransform, Style
 
 _REGISTRY: dict[str, type[Style]] = {}
-_BUILTINS = ["neon_pulse", "shockwave", "laser_storm", "particle_burst", "glitch", "smoke_club"]
+_BUILTINS = ["neon_pulse", "shockwave", "laser_storm", "particle_burst", "glitch", "smoke_club",
+             "hyperdrive", "synthwave", "thunderstrike", "vortex", "kaleidoscope", "supernova"]
 _loaded = False
 
 

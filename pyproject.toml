@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "neondrop"
-version = "0.1.0"
+version = "0.2.0"
 description = "Turn any track + logo into a beat-synced vertical video for TikTok, Reels and Shorts."
 readme = "README.md"
 license = "MIT"

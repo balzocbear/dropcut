@@ -23,6 +23,21 @@
   </tr>
 </table>
 
+<h3 align="center">🔥 Cheat Code Pack</h3>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/demo/hyperdrive.gif" width="220"><br><b>Hyperdrive</b></td>
+    <td align="center"><img src="docs/demo/synthwave.gif" width="220"><br><b>Synthwave</b></td>
+    <td align="center"><img src="docs/demo/thunderstrike.gif" width="220"><br><b>Thunderstrike</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/demo/vortex.gif" width="220"><br><b>Vortex</b></td>
+    <td align="center"><img src="docs/demo/kaleidoscope.gif" width="220"><br><b>Kaleidoscope</b></td>
+    <td align="center"><img src="docs/demo/supernova.gif" width="220"><br><b>Supernova</b></td>
+  </tr>
+</table>
+
 <p align="center"><sub>Every GIF above was rendered from the files in <code>examples/assets/</code>. GIFs have no sound; the real output is an MP4 with the track.</sub></p>
 
 ---
@@ -36,7 +51,8 @@ shockwaves fire on every kick, lasers strobe on the drop.
 
 - 🎧 **Real music analysis** with [librosa](https://librosa.org): kicks, bass / mid / high energy, a 32-band spectrum, tempo, beats and **drop detection**
 - 🎯 **`--start auto`** finds the drop and starts the clip just before it
-- 🎨 **6 built-in styles**, and a tiny plugin API to add your own
+- 🎨 **12 built-in styles**, including the over-the-top **Cheat Code Pack**, and a tiny plugin API to add your own
+- 💥 **Zoom punch**, flashes and camera shake that hit on every kick and drop
 - 🌈 **Palettes** of 2 to 4 colors, or presets (`neon`, `sunset`, `acid`, `ice`, `fire`, `vapor`, `gold`, `mono`)
 - 📱 **Ready to post**: 9:16 (1080×1920), 1:1, 4:5 or 16:9, 30 fps, H.264 + AAC, 1 to 60 s
 - 🖱️ **Web UI** with drag and drop, a 3-second preview, a progress bar and a download button
@@ -166,6 +182,19 @@ neondrop render examples/assets/demo-track.mp3 -l examples/assets/logo.png --sta
 | **Glitch** (`glitch`) | RGB split, horizontally torn slices, digital blocks, scanlines and inverted bands on drops. The logo glitches too. | kicks, highs, drops |
 | **Smoke Club** (`smoke-club`) | Drifting colored haze lit by soft spotlights that swing to the beat. Moody, great for slower or deeper tracks. | energy, kicks, tempo, drops |
 
+#### 🔥 Cheat Code Pack
+
+Maximum energy. All of these punch-zoom the whole frame on every kick.
+
+| Style | What it does | Reacts to |
+|---|---|---|
+| **Hyperdrive** (`hyperdrive`) | A 3D starfield flying at you. Speed follows the energy, kicks stretch the streaks, and the drop jumps to lightspeed with a white flash. | energy, kicks, drops |
+| **Synthwave** (`synthwave`) | Striped retro sun behind the logo, mountain silhouette and a perspective neon grid racing toward the camera at the song's tempo. | tempo, kicks, bass, highs |
+| **Thunderstrike** (`thunderstrike`) | Branching lightning bolts strike the logo on every kick, with a crackling electric ring and screen flashes. The drop unleashes 7 bolts at once. | kicks, bass, highs, drops |
+| **Vortex** (`vortex`) | 1,400 particles on spiral arms get sucked into the logo like a black hole, spinning faster with the energy, then blown outward on the drop. | energy, kicks, drops |
+| **Kaleidoscope** (`kaleidoscope`) | A neon mandala of petals and star polygons built from the spectrum, layers spinning in opposite directions. Symmetry jumps from 8 to 12 on drops. | spectrum, energy, kicks, drops |
+| **Supernova** (`supernova`) | Volumetric god rays blaze from behind the logo, lengths driven by the spectrum. On the drop, a star explodes in blinding shockwave shells. | spectrum, kicks, bass, drops |
+
 ### Make your own style
 
 A style is a single class. Drop it in `neondrop/styles/`, or ship it as a plugin package (see [CONTRIBUTING.md](CONTRIBUTING.md)):
@@ -200,11 +229,11 @@ The renderer adds bloom, the logo and encoding for you.
 3. **Encode**: raw frames are piped straight into ffmpeg, so no temporary images are written, and muxed with the
    audio as H.264 + AAC with `+faststart`, ready for social apps.
 
-A 15 s 1080×1920 clip renders in about a minute on a laptop CPU.
+A 15 s 1080×1920 clip renders in about 1 to 2 minutes on a laptop CPU, depending on the style.
 
 ## Roadmap
 
-- [ ] More styles: VHS, spectrum bars, kaleidoscope, liquid chrome
+- [ ] More styles: VHS, spectrum bars, liquid chrome, fire
 - [ ] Text overlays (event name, date, DJ lineup) with animated entrances
 - [ ] Background image or video under the effects
 - [ ] Batch mode: one track, all styles, or a folder of tracks
