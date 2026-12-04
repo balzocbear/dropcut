@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Generated media (renders, previews, uploads)
+outputs/
+*.mp4
+*.mov
+*.webm
+*.wav
+# keep the shipped example track and demo GIFs
+!examples/assets/demo-track.mp3
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,18 @@
+# Example neondrop config. Run it with:
+#   neondrop render -c examples/config.toml
+# Any CLI flag overrides the value here. Relative paths are relative to this file.
+
+[render]
+audio = "assets/demo-track.mp3"
+logo = "assets/logo.png"
+output = "../outputs/example.mp4"
+
+style = "laser-storm"        # see `neondrop styles`
+palette = ["#ff2bd6", "#00e5ff", "#7c4dff"]   # 2-4 colors, or a preset name like "sunset"
+duration = 15                # seconds, 1-60
+start = "auto"               # seconds, or "auto" to jump to the drop
+aspect = "9:16"              # 9:16, 1:1, 4:5 or 16:9
+width = 1080
+fps = 30
+logo_size = 0.42             # logo width relative to video width
+seed = 7                     # change it for different particles / glitches
