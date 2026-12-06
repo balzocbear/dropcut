@@ -50,13 +50,14 @@ def cmd_render(args: argparse.Namespace) -> int:
     if args.preview:
         opts["duration"] = PREVIEW_SECONDS
         opts["width"] = min(int(opts.get("width", 1080)), PREVIEW_WIDTH)
-        opts["preset"] = "veryfast"
+        opts["quality"] = "draft"
     if "output" not in opts:
         audio = Path(opts["audio"])
         suffix = "-preview" if args.preview else ""
-        style = opts.get("style", "neon-pulse")
-        opts["output"] = Path("outputs") / f"{audio.stem}-{style}{suffix}.mp4"
-    for key in ("audio", "logo", "output"):
+        bg = str(opts.get("background") or "auto")
+        name = Path(bg).stem if bg != "auto" else opts.get("style") or "neon-pulse"
+        opts["output"] = Path("outputs") / f"{audio.stem}-{name}{suffix}.mp4"
+    for key in ("audio", "logo", "output", "overlay"):
         if opts.get(key) is not None:
             opts[key] = Path(opts[key])
     render(RenderOptions(**opts), progress=None if args.quiet else _progress_bar(),
@@ -71,6 +72,32 @@ def cmd_styles(_: argparse.Namespace) -> int:
     for key, cls in available_styles().items():
         print(f"  {key:<16} {cls.description}")
     return 0
+
+
+def _list_registry(registry) -> int:
+    for key, cls in registry.available().items():
+        print(f"  {key:<16} {cls.description}")
+    return 0
+
+
+def cmd_backgrounds(_: argparse.Namespace) -> int:
+    from neondrop.backgrounds import BACKGROUNDS
+
+    _list_registry(BACKGROUNDS)
+    print("  <file>           any image or video file (.png .jpg .mp4 .mov...), animated with the bass")
+    return 0
+
+
+def cmd_logo_fx(_: argparse.Namespace) -> int:
+    from neondrop.logofx import LOGO_FX
+
+    return _list_registry(LOGO_FX)
+
+
+def cmd_fx(_: argparse.Namespace) -> int:
+    from neondrop.screenfx import SCREEN_FX
+
+    return _list_registry(SCREEN_FX)
 
 
 def cmd_palettes(_: argparse.Namespace) -> int:
@@ -119,16 +146,34 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("render", help="render a video")
     r.add_argument("audio", nargs="?", type=Path, help="MP3, WAV, FLAC or OGG file")
     r.add_argument("-l", "--logo", type=Path, help="transparent PNG logo")
-    r.add_argument("-s", "--style", help="visual style (see `neondrop styles`), default neon-pulse")
+    r.add_argument("-s", "--style", help="light effects (see `neondrop styles`); default neon-pulse, "
+                                         "or none when a background is picked")
+    r.add_argument("-b", "--bg", dest="background",
+                   help="background theme (see `neondrop backgrounds`) or an image / video file")
+    r.add_argument("--logo-fx", dest="logo_fx",
+                   help="logo effects, comma separated (see `neondrop logo-fx`), e.g. 'shake,rgb-split'")
+    r.add_argument("--logo-fx-intensity", dest="logo_fx_intensity", type=float, help="0 to 2 (default 1)")
+    r.add_argument("--fx", help="screen effects, comma separated (see `neondrop fx`), e.g. 'zoom-blur,light-leak'")
+    r.add_argument("--fx-intensity", dest="fx_intensity", type=float, help="0 to 2 (default 1)")
+    r.add_argument("--overlay", help="image / video layered on top, pumping with the bass (dust, sparks, "
+                                     "light leaks...): on black or with transparency")
+    r.add_argument("--overlay-opacity", dest="overlay_opacity", type=float, help="0 to 1 (default 0.8)")
+    r.add_argument("--overlay-blend", dest="overlay_blend", choices=["auto", "screen", "alpha"],
+                   help="screen = black is transparent, alpha = use the file's transparency (default auto)")
+    r.add_argument("--stickers", help="folder, PNG file or comma list of PNGs that burst out of the logo on the beat")
+    r.add_argument("--sticker-size", dest="sticker_size", type=float, help="sticker width / video width (default 0.14)")
+    r.add_argument("--sticker-amount", dest="sticker_amount", type=float, help="0 to 3, how many (default 1)")
     r.add_argument("-p", "--palette", help="preset name or 2-4 hex colors: '#ff2bd6,#00e5ff'")
     r.add_argument("-d", "--duration", type=float, help="clip length in seconds, 1-60 (default 15)")
     r.add_argument("--start", help="start time in seconds, or 'auto' to jump to the drop")
     r.add_argument("-a", "--aspect", choices=["9:16", "1:1", "4:5", "16:9"], help="default 9:16")
     r.add_argument("-W", "--width", type=int, help="video width in pixels (default 1080)")
-    r.add_argument("--fps", type=int, help="frames per second (default 30)")
+    r.add_argument("-Q", "--quality", choices=["draft", "high", "ultra"],
+                   help="draft = fast, high = smooth edges + color grade (default), ultra = sharpest + 60 fps")
+    r.add_argument("--fps", type=int, help="frames per second (default 30, 60 with --quality ultra)")
     r.add_argument("--logo-size", dest="logo_size", type=float, help="logo width / video width (default 0.42)")
     r.add_argument("--seed", type=int, help="random seed for particles and glitches")
-    r.add_argument("--crf", type=int, help="x264 quality, lower is better (default 18)")
+    r.add_argument("--crf", type=int, help="x264 quality, lower is better (default depends on --quality)")
     r.add_argument("-o", "--output", type=Path, help="output MP4 (default outputs/<track>-<style>.mp4)")
     r.add_argument("-c", "--config", type=Path, help="TOML config file (CLI flags win)")
     r.add_argument("--preview", action="store_true", help="quick 3 s low-res preview")
@@ -136,6 +181,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.set_defaults(func=cmd_render)
 
     sub.add_parser("styles", help="list available styles").set_defaults(func=cmd_styles)
+    sub.add_parser("backgrounds", help="list background themes").set_defaults(func=cmd_backgrounds)
+    sub.add_parser("logo-fx", help="list logo effects").set_defaults(func=cmd_logo_fx)
+    sub.add_parser("fx", help="list screen effects").set_defaults(func=cmd_fx)
     sub.add_parser("palettes", help="list palette presets").set_defaults(func=cmd_palettes)
     sub.add_parser("doctor", help="check that ffmpeg is installed").set_defaults(func=cmd_doctor)
 

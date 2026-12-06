@@ -35,3 +35,6 @@ outputs/
 Thumbs.db
 .idea/
 .vscode/
+
+# your own stock assets (Freepik...) - never commit them
+/assets/

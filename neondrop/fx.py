@@ -15,24 +15,48 @@ def black(size: tuple[int, int]) -> Image.Image:
 
 
 def add(a: Image.Image, b: Image.Image) -> Image.Image:
-    """Additive blend (light on light), clipped at white."""
-    return ImageChops.add(a, b)
+    """Additive blend (light on light), clipped at white.
+
+    Same result as ImageChops.add, about 2x faster: min(b, 255 - a) + a never overflows uint8.
+    """
+    if a.mode != "RGB" or b.mode != "RGB":
+        return ImageChops.add(a, b)
+    av = np.asarray(a)
+    out = np.subtract(255, av, dtype=np.uint8)
+    np.minimum(np.asarray(b), out, out=out)
+    out += av
+    return Image.fromarray(out, "RGB")
+
+
+#: (downscale factor, radius multiplier, weight) of each glow layer: a tight core plus wide halos,
+#: like light scattering in a camera lens. The core keeps the classic glow, the halos add depth.
+BLOOM_LEVELS = ((4, 1.0, 0.95), (8, 2.5, 0.40), (16, 6.0, 0.25))
 
 
 def bloom(layer: Image.Image, strength: float = 1.0, radius: float = 24.0) -> Image.Image:
-    """Add a soft glow around bright pixels.
+    """Add a soft multi-layer glow around bright pixels.
 
-    The blur runs on a quarter-size copy, which looks the same and is ~10x faster.
+    Each glow layer is blurred at low resolution (1/4, 1/8, 1/16), which looks the same
+    and is much faster, then the layers are stacked from the widest to the tightest.
     """
     if strength <= 0:
         return layer
     w, h = layer.size
-    small = layer.resize((max(1, w // 4), max(1, h // 4)), Image.BILINEAR)
-    small = small.filter(ImageFilter.GaussianBlur(max(1.0, radius / 4)))
-    glow = small.resize((w, h), Image.BILINEAR)
-    if strength != 1.0:
-        glow = Image.eval(glow, lambda v: min(255, int(v * strength)))
-    return ImageChops.add(layer, glow)
+    small = layer.reduce(4) if min(w, h) >= 8 else layer.resize((max(1, w // 4), max(1, h // 4)))
+    base = small.size
+    acc = np.zeros((base[1], base[0], 3), dtype=np.float32)
+    for div, mult, weight in BLOOM_LEVELS:
+        size = (max(1, w // div), max(1, h // div))
+        lvl = small if size == base else small.resize(size, Image.BILINEAR)
+        lvl = lvl.filter(ImageFilter.GaussianBlur(max(1.0, radius * mult / div)))
+        if size != base:
+            lvl = lvl.resize(base, Image.BICUBIC)
+        acc += np.asarray(lvl, dtype=np.float32) * weight
+    acc *= strength
+    glow = Image.fromarray(np.clip(acc, 0, 255).astype(np.uint8), "RGB")
+    # smooth upscale to half size, then a cheap 2x: the glow is blurry, the steps are invisible
+    glow = glow.resize((max(1, w // 2), max(1, h // 2)), Image.BILINEAR).resize((w, h), Image.NEAREST)
+    return add(layer, glow)
 
 
 @lru_cache(maxsize=8)
@@ -102,4 +126,7 @@ def flash(img: Image.Image, color: tuple[int, int, int], amount: float) -> Image
     if amount <= 0.01:
         return img
     c = tuple(min(255, int(v * amount)) for v in color)
-    return ImageChops.add(img, Image.new("RGB", img.size, c))
+    if img.mode != "RGB":
+        return ImageChops.add(img, Image.new(img.mode, img.size, c))
+    # adding a constant is a lookup table per channel: much faster than a full image add
+    return img.point([min(255, v + ch) for ch in c for v in range(256)])

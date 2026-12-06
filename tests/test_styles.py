@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from neondrop.analysis import analyze
-from neondrop.render import RenderOptions, iter_frames
+from neondrop.render import RenderError, RenderOptions, iter_frames, render
 from neondrop.styles import Style, available_styles, get_style, register
 
 BUILTIN = ["neon-pulse", "shockwave", "laser-storm", "particle-burst", "glitch", "smoke-club",
@@ -41,9 +41,18 @@ def test_custom_style_plugin(beat_wav):
         description = "test"
 
         def draw(self, ctx, layer):
-            layer.paste((255, 0, 0), (27, 50, 37, 60))
+            # positions relative to the layer size, so it works with supersampling too
+            w, h = self.size
+            layer.paste((255, 0, 0), (int(w * 0.42), int(h * 0.44), int(w * 0.58), int(h * 0.53)))
 
     features = analyze(beat_wav, fps=5, duration=1)
-    opts = RenderOptions(audio=Path(beat_wav), style="test-solid", width=64)
-    _, frame = next(iter_frames(opts, features))
-    assert frame.getpixel((32, 55))[0] > 200
+    for quality in ("draft", "high", "ultra"):
+        opts = RenderOptions(audio=Path(beat_wav), style="test-solid", width=64, quality=quality)
+        _, frame = next(iter_frames(opts, features))
+        assert frame.size == opts.frame_size()
+        assert frame.getpixel((32, 55))[0] > 200, quality
+
+
+def test_unknown_quality_is_rejected(beat_wav):
+    with pytest.raises(RenderError, match="quality"):
+        render(RenderOptions(audio=Path(beat_wav), quality="insane"))

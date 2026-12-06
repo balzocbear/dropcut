@@ -44,9 +44,25 @@ pytest -q                        # should be all green
 
 Tips:
 
-- Multiply sizes by `self.s` so the style looks the same at 540 px and 1080 px.
+- Multiply sizes by `self.s` and place things relative to `self.width` / `self.height`, never at fixed
+  pixel positions: with `--quality high` or `ultra` the layer is drawn 1.5× or 2× bigger, then shrunk
+  for smooth edges.
 - The layer is **additive**: darker color = dimmer light. Use `scale(color, brightness)`.
 - `background()`, `logo_transform()` and `post()` are optional hooks; see `neondrop/styles/base.py`.
+
+### Backgrounds, logo effects and screen effects (v2)
+
+Same idea, three more plugin folders. Drop one file in the folder, decorate the class, done: modules are
+discovered automatically (files starting with `_` are private helpers and are skipped).
+
+| Kind | Folder | Base class and rules | Decorator |
+|---|---|---|---|
+| Background theme | `neondrop/backgrounds/` | `backgrounds/base.py` | `@BACKGROUNDS.register` |
+| Logo effect | `neondrop/logofx/` | `logofx/base.py` | `@LOGO_FX.register` |
+| Screen effect | `neondrop/screenfx/` | `screenfx/base.py` (must be thread-safe: no state in `apply`) | `@SCREEN_FX.register` |
+
+Each base file explains the hooks, the frame budget and what to react to. Add a test next to the existing
+`tests/test_backgrounds_*.py`, `tests/test_logofx.py` or `tests/test_screenfx.py`.
 - Keep it fast: aim for under 100 ms per 1080×1920 frame on a laptop.
 
 ### Shipping a style as a separate package

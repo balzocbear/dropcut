@@ -51,10 +51,13 @@ shockwaves fire on every kick, lasers strobe on the drop.
 
 - 🎧 **Real music analysis** with [librosa](https://librosa.org): kicks, bass / mid / high energy, a 32-band spectrum, tempo, beats and **drop detection**
 - 🎯 **`--start auto`** finds the drop and starts the clip just before it
-- 🎨 **12 built-in styles**, including the over-the-top **Cheat Code Pack**, and a tiny plugin API to add your own
+- 🌆 **9 animated background themes** (manga, sport, cyber, club, space, fire, ocean, luxury, anime) or **your own image / video**, all driven by the bass
+- 💫 **13 logo effects** to combine (shake, RGB split, glitch, 3D tilt, shatter, neon outline...) and **10 screen effects** (zoom blur, impact frames, light leaks, lens flares...)
+- 🎨 **12 built-in light styles**, including the over-the-top **Cheat Code Pack**, and a tiny plugin API to add your own styles, backgrounds and effects
 - 💥 **Zoom punch**, flashes and camera shake that hit on every kick and drop
 - 🌈 **Palettes** of 2 to 4 colors, or presets (`neon`, `sunset`, `acid`, `ice`, `fire`, `vapor`, `gold`, `mono`)
-- 📱 **Ready to post**: 9:16 (1080×1920), 1:1, 4:5 or 16:9, 30 fps, H.264 + AAC, 1 to 60 s
+- ✨ **Pro finish**: anti-aliased edges, multi-layer neon glow, color grade, film grain and a red/blue lens split that hits on the bass
+- 📱 **Ready to post**: 9:16 (1080×1920), 1:1, 4:5 or 16:9, 30 or 60 fps, H.264 + AAC with TikTok-friendly BT.709 colors, 1 to 60 s
 - 🖱️ **Web UI** with drag and drop, a 3-second preview, a progress bar and a download button
 - ⌨️ **CLI** with TOML config files, for batch jobs and scripts
 - 🔒 **100% local**: no account, no upload, no watermark
@@ -133,11 +136,26 @@ neondrop render song.mp3 -l logo.png -s glitch --preview
 
 # everything from a config file (CLI flags still win)
 neondrop render -c examples/config.toml
+
+# v2: a full background theme, with its own logo + screen effects picked for you
+neondrop render song.mp3 -l logo.png --bg manga --start auto
+
+# v2: mix and match: luxury background, gold colors, your logo shines and glows, lens flares
+neondrop render song.mp3 -l logo.png --bg luxury -p gold --logo-fx shine,neon-outline --fx lens-flare
+
+# v2: your own image or video loop (stock footage, a club photo...) animated with the bass
+neondrop render song.mp3 -l logo.png --bg my-loop.mp4 --logo-fx rgb-split --fx zoom-blur,light-leak
+
+# overlay (dust, sparks, smoke on black...) pumping with the bass + stickers bursting out of the logo
+neondrop render song.mp3 -l logo.png --bg cyber --overlay sparks.mp4 --stickers my-stickers/
 ```
 
 Other commands:
 
 ```bash
+neondrop backgrounds # list background themes
+neondrop logo-fx     # list logo effects ("vibrations")
+neondrop fx          # list screen effects
 neondrop styles      # list styles
 neondrop palettes    # list palette presets
 neondrop analyze song.mp3        # tempo, kicks, drops (add --json for details)
@@ -156,22 +174,104 @@ neondrop render examples/assets/demo-track.mp3 -l examples/assets/logo.png --sta
 |---|---|---|---|
 | `AUDIO` | `audio` | | MP3, WAV, FLAC, OGG or M4A file |
 | `-l, --logo` | `logo` | none | Transparent PNG, auto-cropped and centered |
-| `-s, --style` | `style` | `neon-pulse` | One of the styles below |
+| `-b, --bg` | `background` | `auto` | A background theme (see below), or an image / video file. `auto` = the style's own backdrop |
+| `-s, --style` | `style` | `neon-pulse` (`none` with a background) | Light effects drawn over the background, see the styles below |
+| `--logo-fx` | `logo_fx` | picked by the background, else `pulse` | Logo effects, comma separated (`none` to disable) |
+| `--logo-fx-intensity` | `logo_fx_intensity` | `1` | 0 = off, 1 = default, 2 = wild |
+| `--fx` | `fx` | picked by the background, else none | Screen effects, comma separated (`none` to disable) |
+| `--fx-intensity` | `fx_intensity` | `1` | 0 = off, 1 = default, 2 = wild |
+| `--overlay` | `overlay` | none | Image / video layered on top of everything, pumping with the bass |
+| `--overlay-opacity` | `overlay_opacity` | `0.8` | 0 to 1 |
+| `--overlay-blend` | `overlay_blend` | `auto` | `screen` (black = transparent), `alpha` (file transparency), `auto` picks |
+| `--stickers` | `stickers` | none | Folder, PNG, or comma list of PNGs that burst out of the logo on the beat |
+| `--sticker-size` | `sticker_size` | `0.14` | Sticker width / video width |
+| `--sticker-amount` | `sticker_amount` | `1` | 0 = off, 1 = normal, 3 = insane |
 | `-p, --palette` | `palette` | `neon` | Preset name or 2-4 hex colors (`"#ff2bd6,#00e5ff"`) |
 | `-d, --duration` | `duration` | `15` | Clip length in seconds (1-60) |
 | `--start` | `start` | `0` | Start time in seconds, or `auto` to jump to the drop |
 | `-a, --aspect` | `aspect` | `9:16` | `9:16`, `1:1`, `4:5` or `16:9` |
 | `-W, --width` | `width` | `1080` | Video width in pixels (height follows the aspect) |
-| `--fps` | `fps` | `30` | Frames per second |
+| `-Q, --quality` | `quality` | `high` | `draft` (fast), `high` (smooth edges + color grade) or `ultra` (sharpest, 60 fps, ~4× slower than high) |
+| `--fps` | `fps` | `30` (`60` in ultra) | Frames per second |
 | `--logo-size` | `logo_size` | `0.42` | Logo width as a fraction of the video width |
 | `--seed` | `seed` | `0` | Random seed (particles, glitches) |
-| `--crf` | `crf` | `18` | x264 quality, lower means better and bigger |
+| `--crf` | `crf` | `17` (`20` draft, `16` ultra) | x264 quality, lower means better and bigger |
 | `-o, --output` | `output` | `outputs/<track>-<style>.mp4` | Output file |
 | `-c, --config` | | | TOML config file, see [`examples/config.toml`](examples/config.toml) |
-| `--preview` | | | 3 s at 540 px wide, fast encode |
+| `--preview` | | | 3 s at 540 px wide, `draft` quality |
 | `-q, --quiet` | | | Only print the output path |
 
+## Backgrounds (v2)
+
+A background is a full animated scene behind your logo. It hits on every kick and explodes on the drop.
+
+| Background | What you get |
+|---|---|
+| `manga` | Shonen manga page: focus lines rushing to the logo, screentones, ink splats, negative impact frames on the drop |
+| `sport` | Night arena: sweeping floodlights, a crowd of camera flashes, glossy court, confetti on the drop |
+| `cyber` | Sci-fi HUD: rotating rings driven by the spectrum, data rain, holographic panels, glitch storm on the drop |
+| `club` | Packed club: LED wall, moving-head beams through haze, a crowd jumping on the kicks, strobes on the drop |
+| `space` | Drifting nebula, a ringed planet, 3D stars that jump to warp speed on the drop |
+| `fire` | Rising flames framing the logo, embers bursting on kicks, a flame eruption on the drop |
+| `ocean` | Underwater god rays, caustics, bubbles, a light shockwave on the drop |
+| `luxury` | Black marble with gold veins, gold bokeh, light sweeps, a burst of gold dust on the drop |
+| `anime` | Pastel anime sky, clouds, sun rays and sakura petals swirling on the beat |
+| *your file* | Any image or video (`.png .jpg .webp .gif .mp4 .mov .webm`): zoom punch on kicks, light pumping with the bass, color flash on the drop |
+
+## Logo effects (v2)
+
+Combine as many as you like: `--logo-fx shake,rgb-split`.
+
+| Effect | What it does |
+|---|---|
+| `pulse` | The classic beat: the logo punches bigger on every kick |
+| `shake` | Nervous camera-style shake on kicks, wild on the drop |
+| `rgb-split` | Red / green / blue copies fly apart on each kick and snap back |
+| `glitch` | Torn horizontal slices and color blocks on hits |
+| `wobble` | Liquid jelly waves following the bass |
+| `tilt-3d` | Real perspective tilt rocking with the beat |
+| `echo` | Fading colored ghost trails |
+| `shine` | A glossy light sweep across the logo on kicks |
+| `hologram` | Tint, scanlines, flicker and glitch lines |
+| `shatter` | Explodes into shards on the drop, then reassembles |
+| `neon-outline` | Glowing neon contour pumping with the bass |
+| `squash` | Cartoon squash-and-stretch bounce on each kick |
+| `heartbeat` | Double "lub-dub" pulse locked to the beat |
+
+## Screen effects (v2)
+
+The "wow" layer on top of everything, quiet between hits: `--fx zoom-blur,light-leak`.
+
+| Effect | What it does |
+|---|---|
+| `zoom-blur` | Radial speed blur on kicks and the drop |
+| `impact-frame` | Anime-style negative / ink impact frames on the drop |
+| `light-leak` | Warm film light leaks drifting at the edges, flaring on kicks |
+| `strobe` | Beat-locked strobes, only in the hottest parts |
+| `camera-shake` | Whole-frame shake and tilt on hits |
+| `ripple` | A refracting shockwave ring from the center |
+| `chroma-burst` | Strong radial RGB split with a zoom punch |
+| `vhs` | Retro tape: tracking lines, color bleed, jolts on kicks |
+| `lens-flare` | Anamorphic streaks and ghosts flaring on kicks |
+| `film-burn` | A hot film burn sweeping across on the drop |
+
+## Overlays and stickers
+
+Bring your own assets (Freepik, Envato, your own designs...):
+
+- **`--overlay file`**: a layer on top of the whole video. Use footage **on a black background**
+  (dust, sparks, smoke, light leaks, bokeh: it is blended in "screen" mode, black disappears) or a
+  file **with transparency** (PNG frame, WebM / MOV with alpha). It gets brighter on every kick
+  and explodes on the drop. Videos loop.
+- **`--stickers folder/`**: transparent PNGs (flames, stars, lightning, emojis, money...). A few
+  pop out of the logo on every kick and a big burst explodes on the drop; they spin, fall and fade.
+
+> License note: stock files are fine in **your own videos** under their license, but never commit
+> them to this repo: keep them in a local folder (e.g. `assets/`, git-ignored) and pass the path.
+
 ## Styles
+
+Styles are light effects drawn over the background (or with their own backdrop when no background is picked).
 
 | Style | What it does | Reacts to |
 |---|---|---|
