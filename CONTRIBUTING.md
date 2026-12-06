@@ -40,7 +40,7 @@ pytest -q                        # should be all green
 2. Add the module name to `_BUILTINS` in `neondrop/styles/__init__.py`.
 3. Preview it: `neondrop render examples/assets/demo-track.mp3 -l examples/assets/logo.png -s my-style --start auto --preview`
 4. Add it to the parametrized list in `tests/test_styles.py` and to the styles table in the README.
-5. Generate its demo GIF: `python scripts/make_demos.py my-style`.
+5. Generate its demo (animated WebP in `docs/demo/`): `python scripts/make_demos.py my-style`.
 
 Tips:
 

@@ -12,14 +12,45 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/demo/neon-pulse.gif" width="220"><br><b>Neon Pulse</b></td>
-    <td align="center"><img src="docs/demo/shockwave.gif" width="220"><br><b>Shockwave</b></td>
-    <td align="center"><img src="docs/demo/laser-storm.gif" width="220"><br><b>Laser Storm</b></td>
+    <td align="center"><img src="docs/demo/showcase-cyber.webp" width="260"><br><b>Cyber HUD</b><br><sub><code>--bg cyber --logo-fx glitch,rgb-split --stickers stars/</code></sub></td>
+    <td align="center"><img src="docs/demo/showcase-fire.webp" width="260"><br><b>Inferno</b><br><sub><code>--bg fire --logo-fx heartbeat,shine --overlay embers.mp4</code></sub></td>
+    <td align="center"><img src="docs/demo/showcase-club.webp" width="260"><br><b>Club Night</b><br><sub><code>--bg club --logo-fx squash,neon-outline --fx lens-flare,strobe</code></sub></td>
+  </tr>
+</table>
+
+<h3 align="center">🎨 Background themes</h3>
+<p align="center"><sub>Every theme comes with its own logo vibration and screen effects. Mix and match with <code>--logo-fx</code> and <code>--fx</code>.</sub></p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/demo/bg-anime.webp" width="220"><br><b>Anime Sky</b><br><sub><code>--bg anime</code></sub></td>
+    <td align="center"><img src="docs/demo/bg-club.webp" width="220"><br><b>Club Night</b><br><sub><code>--bg club</code></sub></td>
+    <td align="center"><img src="docs/demo/bg-cyber.webp" width="220"><br><b>Cyber HUD</b><br><sub><code>--bg cyber</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/demo/particle-burst.gif" width="220"><br><b>Particle Burst</b></td>
-    <td align="center"><img src="docs/demo/glitch.gif" width="220"><br><b>Glitch</b></td>
-    <td align="center"><img src="docs/demo/smoke-club.gif" width="220"><br><b>Smoke Club</b></td>
+    <td align="center"><img src="docs/demo/bg-fire.webp" width="220"><br><b>Inferno</b><br><sub><code>--bg fire</code></sub></td>
+    <td align="center"><img src="docs/demo/bg-luxury.webp" width="220"><br><b>Black & Gold</b><br><sub><code>--bg luxury</code></sub></td>
+    <td align="center"><img src="docs/demo/bg-manga.webp" width="220"><br><b>Manga</b><br><sub><code>--bg manga</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/demo/bg-ocean.webp" width="220"><br><b>Deep Ocean</b><br><sub><code>--bg ocean</code></sub></td>
+    <td align="center"><img src="docs/demo/bg-space.webp" width="220"><br><b>Deep Space</b><br><sub><code>--bg space</code></sub></td>
+    <td align="center"><img src="docs/demo/bg-sport.webp" width="220"><br><b>Sport Arena</b><br><sub><code>--bg sport</code></sub></td>
+  </tr>
+</table>
+
+<h3 align="center">💡 Light styles</h3>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/demo/neon-pulse.webp" width="220"><br><b>Neon Pulse</b><br><sub><code>-s neon-pulse</code></sub></td>
+    <td align="center"><img src="docs/demo/shockwave.webp" width="220"><br><b>Shockwave</b><br><sub><code>-s shockwave</code></sub></td>
+    <td align="center"><img src="docs/demo/laser-storm.webp" width="220"><br><b>Laser Storm</b><br><sub><code>-s laser-storm</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/demo/particle-burst.webp" width="220"><br><b>Particle Burst</b><br><sub><code>-s particle-burst</code></sub></td>
+    <td align="center"><img src="docs/demo/glitch.webp" width="220"><br><b>Glitch</b><br><sub><code>-s glitch</code></sub></td>
+    <td align="center"><img src="docs/demo/smoke-club.webp" width="220"><br><b>Smoke Club</b><br><sub><code>-s smoke-club</code></sub></td>
   </tr>
 </table>
 
@@ -27,18 +58,18 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/demo/hyperdrive.gif" width="220"><br><b>Hyperdrive</b></td>
-    <td align="center"><img src="docs/demo/synthwave.gif" width="220"><br><b>Synthwave</b></td>
-    <td align="center"><img src="docs/demo/thunderstrike.gif" width="220"><br><b>Thunderstrike</b></td>
+    <td align="center"><img src="docs/demo/hyperdrive.webp" width="220"><br><b>Hyperdrive</b><br><sub><code>-s hyperdrive</code></sub></td>
+    <td align="center"><img src="docs/demo/synthwave.webp" width="220"><br><b>Synthwave</b><br><sub><code>-s synthwave</code></sub></td>
+    <td align="center"><img src="docs/demo/thunderstrike.webp" width="220"><br><b>Thunderstrike</b><br><sub><code>-s thunderstrike</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/demo/vortex.gif" width="220"><br><b>Vortex</b></td>
-    <td align="center"><img src="docs/demo/kaleidoscope.gif" width="220"><br><b>Kaleidoscope</b></td>
-    <td align="center"><img src="docs/demo/supernova.gif" width="220"><br><b>Supernova</b></td>
+    <td align="center"><img src="docs/demo/vortex.webp" width="220"><br><b>Vortex</b><br><sub><code>-s vortex</code></sub></td>
+    <td align="center"><img src="docs/demo/kaleidoscope.webp" width="220"><br><b>Kaleidoscope</b><br><sub><code>-s kaleidoscope</code></sub></td>
+    <td align="center"><img src="docs/demo/supernova.webp" width="220"><br><b>Supernova</b><br><sub><code>-s supernova</code></sub></td>
   </tr>
 </table>
 
-<p align="center"><sub>Every GIF above was rendered from the files in <code>examples/assets/</code>. GIFs have no sound; the real output is an MP4 with the track.</sub></p>
+<p align="center"><sub>Every demo above was rendered by <code>scripts/make_demos.py</code> from the files in <code>examples/assets/</code> (stickers and embers are drawn in code). The previews have no sound; the real output is a 1080×1920 MP4 with the track.</sub></p>
 
 ---
 
@@ -53,12 +84,14 @@ shockwaves fire on every kick, lasers strobe on the drop.
 - 🎯 **`--start auto`** finds the drop and starts the clip just before it
 - 🌆 **9 animated background themes** (manga, sport, cyber, club, space, fire, ocean, luxury, anime) or **your own image / video**, all driven by the bass
 - 💫 **13 logo effects** to combine (shake, RGB split, glitch, 3D tilt, shatter, neon outline...) and **10 screen effects** (zoom blur, impact frames, light leaks, lens flares...)
+- 🌟 **Bring your own assets**: an **overlay** (sparks, smoke, dust, light leaks...) that pumps with the bass, and **sticker** PNGs that burst out of the logo on every kick and explode on the drop
 - 🎨 **12 built-in light styles**, including the over-the-top **Cheat Code Pack**, and a tiny plugin API to add your own styles, backgrounds and effects
 - 💥 **Zoom punch**, flashes and camera shake that hit on every kick and drop
 - 🌈 **Palettes** of 2 to 4 colors, or presets (`neon`, `sunset`, `acid`, `ice`, `fire`, `vapor`, `gold`, `mono`)
 - ✨ **Pro finish**: anti-aliased edges, multi-layer neon glow, color grade, film grain and a red/blue lens split that hits on the bass
+- ⚡ **3 quality levels**: `draft` (fast previews), `high` (smooth supersampled edges, default) and `ultra` (sharpest, 60 fps)
 - 📱 **Ready to post**: 9:16 (1080×1920), 1:1, 4:5 or 16:9, 30 or 60 fps, H.264 + AAC with TikTok-friendly BT.709 colors, 1 to 60 s
-- 🖱️ **Web UI** with drag and drop, a 3-second preview, a progress bar and a download button
+- 🖱️ **Web UI** with drag and drop, every v2 option (backgrounds, effects, overlay, stickers), a 3-second preview, a progress bar and a download button
 - ⌨️ **CLI** with TOML config files, for batch jobs and scripts
 - 🔒 **100% local**: no account, no upload, no watermark
 
