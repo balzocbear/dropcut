@@ -9,6 +9,6 @@
 Both assets are regenerated with `python scripts/make_example_assets.py`.
 
 ```bash
-neondrop render -c examples/config.toml
-neondrop render examples/assets/demo-track.mp3 -l examples/assets/logo.png -s glitch -p acid
+dropcut render -c examples/config.toml
+dropcut render examples/assets/demo-track.mp3 -l examples/assets/logo.png -s glitch -p acid
 ```

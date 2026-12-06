@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>DropCut - beat-synced videos for TikTok</title>
+<style>
+  :root {
+    --bg:#07070d; --panel:#11111c; --panel2:#171726; --line:#26263b; --text:#f1f1f8; --muted:#9b9bb4;
+    --accent:#ff2bd6; --accent2:#00e5ff; --accent3:#7c4dff; --ok:#38f5a0; --err:#ff6b6b; --radius:16px;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    margin:0; min-height:100vh; overflow-x:hidden; color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.4;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(255,43,214,.16), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(0,229,255,.12), transparent 60%),
+      var(--bg);
+  }
+  button, input, select { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--accent2); outline-offset:2px; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  header { padding:28px clamp(16px,4vw,40px) 6px; }
+  h1 { margin:0; font-size:clamp(26px,5vw,34px); letter-spacing:.5px; font-weight:800; }
+  h1 span { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { margin:6px 0 0; color:var(--muted); max-width:640px; }
+
+  main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,420px); gap:24px; padding:18px clamp(12px,4vw,40px) 48px; align-items:start; }
+  @media (max-width:980px) { main { grid-template-columns:minmax(0,1fr); } }
+
+  form { display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; min-width:0; transition:opacity .2s; }
+  .step h2 { margin:0 0 4px; font-size:17px; display:flex; align-items:center; gap:10px; }
+  .step h2 .n { flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:800; color:#0b0b12;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); }
+  .step .hint { margin:0 0 14px; color:var(--muted); font-size:13.5px; }
+  .step.dim { opacity:.6; }
+  .step.dim:hover, .step.dim:focus-within { opacity:1; }
+
+  /* drop zones */
+  .drops { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  @media (max-width:460px) { .drops { grid-template-columns:minmax(0,1fr); } }
+  .drop { border:2px dashed var(--line); border-radius:14px; padding:20px 12px; text-align:center; cursor:pointer; color:var(--muted);
+    transition:.15s; min-height:108px; display:flex; flex-direction:column; justify-content:center; gap:6px; background:var(--panel2); width:100%; }
+  .drop:hover, .drop.over { border-color:var(--accent); color:var(--text); }
+  .drop.filled { border-style:solid; border-color:var(--accent2); color:var(--text); }
+  .drop strong { font-size:15px; color:var(--text); }
+  .drop small { overflow-wrap:anywhere; }
+  h2 small.opt { font-size:13px; font-weight:400; color:var(--muted); margin-left:6px; }
+
+  /* background cards */
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  @media (max-width:420px) { .cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .card { text-align:left; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:0; cursor:pointer; overflow:hidden;
+    display:flex; flex-direction:column; transition:transform .12s, border-color .12s, box-shadow .12s; min-width:0; }
+  .card:hover { transform:translateY(-2px); border-color:#3a3a58; }
+  .card[aria-checked="true"] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset, 0 0 22px rgba(255,43,214,.25); }
+  .card .viz { display:block; width:100%; height:78px; position:relative; }
+  .card .viz::after { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 55%, rgba(255,255,255,.55) 0 7%, transparent 8%); mix-blend-mode:screen; }
+  .card .txt { display:block; padding:9px 10px 11px; }
+  .card b { display:block; font-size:14px; }
+  .card small { display:block; color:var(--muted); font-size:11.5px; margin-top:3px; line-height:1.3; overflow-wrap:anywhere; }
+  .card.upload .viz { background:repeating-linear-gradient(45deg,#1b1b2c 0 10px,#151524 10px 20px); }
+  .card.upload .viz::after { background:none; content:"+"; display:grid; place-items:center; font-size:38px; font-weight:300; color:var(--accent2); mix-blend-mode:normal; }
+  .upload-row { margin-top:12px; display:none; }
+  .upload-row.show { display:block; }
+
+  /* chips */
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line); background:var(--panel2); border-radius:999px; padding:8px 14px; cursor:pointer; font-size:14px; max-width:100%;
+    transition:.12s; text-align:left; }
+  .chip:hover { border-color:#3a3a58; }
+  .chip[aria-pressed="true"], .chip[aria-checked="true"] { border-color:transparent; color:#0b0b12; font-weight:600;
+    background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .chip-desc { margin:10px 0 0; min-height:1.3em; color:var(--muted); font-size:12.5px; }
+  .empty { color:var(--muted); font-size:13.5px; font-style:italic; }
+
+  /* controls */
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; min-width:0; }
+  .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .field > span, .slider label { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+  .slider { margin-top:14px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; }
+  .slider output { min-width:64px; text-align:right; font-variant-numeric:tabular-nums; font-size:13px; color:var(--text); }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  select, input[type=text] { background:#0c0c15; border:1px solid var(--line); border-radius:10px; padding:9px 11px; font-size:14px; max-width:100%; min-width:0; }
+  .colors { display:flex; gap:6px; flex-wrap:wrap; }
+  .colors input[type=color] { width:42px; height:36px; border:1px solid var(--line); border-radius:10px; background:none; padding:2px; cursor:pointer; }
+  .quality { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .q { text-align:left; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; cursor:pointer; }
+  .q[aria-checked="true"] { border-color:var(--accent2); box-shadow:0 0 0 1px var(--accent2) inset; }
+  .q b { display:block; font-size:14px; }
+  .q small { color:var(--muted); font-size:12px; display:block; margin-top:3px; }
+
+  .btn { border:none; border-radius:12px; padding:13px 20px; font-size:15px; font-weight:700; cursor:pointer; color:#fff; }
+  .btn.primary { background:linear-gradient(90deg,var(--accent),var(--accent3)); box-shadow:0 6px 24px rgba(255,43,214,.3); }
+  .btn.ghost { background:#22223a; }
+  .btn.small { padding:7px 12px; font-size:14px; border-radius:10px; }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .actions .btn { white-space:nowrap; padding-left:14px; padding-right:14px; }
+  .actions { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; position:sticky; bottom:10px; z-index:2;
+    background:rgba(7,7,13,.85); backdrop-filter:blur(8px); padding:10px; border-radius:var(--radius); border:1px solid var(--line); }
+
+  /* result */
+  .result { position:sticky; top:16px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; min-height:420px; min-width:0; }
+  @media (max-width:980px) { .result { position:static; min-height:220px; } }
+  .phone { width:100%; max-width:300px; aspect-ratio:9/16; border-radius:22px; border:1px dashed var(--line); display:grid; place-items:center;
+    color:var(--muted); font-size:14px; text-align:center; padding:20px;
+    background:linear-gradient(160deg,rgba(255,43,214,.07),rgba(0,229,255,.05)); }
+  @media (max-width:980px) { .phone { max-width:180px; } }
+  video { max-height:72vh; max-width:100%; border-radius:16px; background:#000; }
+  .bar { width:100%; max-width:420px; height:10px; background:#22223a; border-radius:99px; overflow:hidden; }
+  .bar div { height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .3s; }
+  .msg { color:var(--muted); font-size:14px; text-align:center; overflow-wrap:anywhere; }
+  .error { color:var(--err); }
+  a.download { display:inline-block; text-decoration:none; color:#0b0b12; font-weight:700; padding:11px 18px; border-radius:12px;
+    background:linear-gradient(90deg,var(--accent2),var(--ok)); }
+  .note { color:var(--muted); font-size:12.5px; margin:8px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>DropCut</span></h1>
+  <p>Drop a track and your logo, pick a vibe, and get a beat-synced vertical video for TikTok, Reels and Shorts.</p>
+</header>
+
+<main>
+  <form id="form" novalidate>
+    <!-- Step 1 -->
+    <section class="step" aria-labelledby="s1">
+      <h2 id="s1"><span class="n">1</span>Your track and logo</h2>
+      <p class="hint">The video follows the beat of your music. The logo sits in the middle and reacts to every kick.</p>
+      <div class="drops">
+        <button type="button" class="drop" id="drop-audio" aria-describedby="audio-help">
+          <strong>Track</strong><small id="audio-help">MP3, WAV, FLAC, OGG, M4A<br>click or drop here</small>
+        </button>
+        <button type="button" class="drop" id="drop-logo" aria-describedby="logo-help">
+          <strong>Logo</strong><small id="logo-help">PNG, transparent background (optional)<br>click or drop here</small>
+        </button>
+      </div>
+      <input type="file" id="audio" accept=".mp3,.wav,.flac,.ogg,.m4a,audio/*" class="sr-only" tabindex="-1" aria-label="Track file">
+      <input type="file" id="logo" accept=".png,image/png" class="sr-only" tabindex="-1" aria-label="Logo file">
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step" aria-labelledby="s2">
+      <h2 id="s2"><span class="n">2</span>Background</h2>
+      <p class="hint">Pick a theme, keep the classic neon look, or use your own photo or video.</p>
+      <div class="cards" id="backgrounds" role="radiogroup" aria-labelledby="s2"></div>
+      <div class="upload-row" id="upload-row">
+        <button type="button" class="drop" id="drop-bg" aria-describedby="bg-help">
+          <strong>Your background</strong><small id="bg-help">image (PNG, JPG, WEBP, GIF) or video (MP4, MOV, WEBM)<br>click or drop here</small>
+        </button>
+        <input type="file" id="bgfile" class="sr-only" tabindex="-1" aria-label="Background image or video file">
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step" id="step-style" aria-labelledby="s3">
+      <h2 id="s3"><span class="n">3</span>Light effects</h2>
+      <p class="hint" id="style-hint">Neon lights drawn around your logo, synced to the beat.</p>
+      <div class="chips" id="styles" role="radiogroup" aria-labelledby="s3"></div>
+      <p class="chip-desc" id="style-desc" aria-live="polite"></p>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="step" aria-labelledby="s4">
+      <h2 id="s4"><span class="n">4</span>Logo vibration</h2>
+      <p class="hint">How your logo moves on the beat. Pick one or more (or none).</p>
+      <div class="chips" id="logofx" role="group" aria-labelledby="s4"></div>
+      <p class="chip-desc" id="logofx-desc" aria-live="polite"></p>
+      <div class="slider">
+        <label for="logofx-int">Intensity</label>
+        <input type="range" id="logofx-int" min="0" max="2" step="0.1" value="1">
+        <output for="logofx-int" id="logofx-int-out">Normal</output>
+      </div>
+    </section>
+
+    <!-- Step 5 -->
+    <section class="step" aria-labelledby="s5">
+      <h2 id="s5"><span class="n">5</span>Wow effects</h2>
+      <p class="hint">Full-screen hits on the drops and big kicks. Pick one or more (or none).</p>
+      <div class="chips" id="fx" role="group" aria-labelledby="s5"></div>
+      <p class="chip-desc" id="fx-desc" aria-live="polite"></p>
+      <div class="slider">
+        <label for="fx-int">Intensity</label>
+        <input type="range" id="fx-int" min="0" max="2" step="0.1" value="1">
+        <output for="fx-int" id="fx-int-out">Normal</output>
+      </div>
+    </section>
+
+    <!-- Step 6 -->
+    <section class="step" aria-labelledby="s6x">
+      <h2 id="s6x"><span class="n">6</span>Overlay and stickers <small class="opt">(optional)</small></h2>
+      <p class="hint">Got stock effects (Freepik...)? An <b>overlay</b> is laid over the whole video and pumps with the bass:
+        dust, sparks, smoke, light leaks (video on black or with transparency). <b>Stickers</b> are PNGs (flames, stars,
+        emojis...) that burst out of your logo on every kick and explode on the drop.</p>
+      <div class="drops">
+        <button type="button" class="drop" id="drop-overlay" aria-describedby="overlay-help">
+          <strong>Overlay</strong><small id="overlay-help">video (MP4, MOV, WEBM) or image (PNG, GIF, WEBP)<br>click or drop here</small>
+        </button>
+        <button type="button" class="drop" id="drop-stickers" aria-describedby="stickers-help">
+          <strong>Stickers</strong><small id="stickers-help">one or more PNG / WEBP / GIF<br>click or drop here</small>
+        </button>
+      </div>
+      <input type="file" id="overlayfile" class="sr-only" tabindex="-1" aria-label="Overlay image or video file">
+      <input type="file" id="stickerfiles" class="sr-only" tabindex="-1" multiple accept=".png,.webp,.gif,image/png,image/webp,image/gif" aria-label="Sticker images">
+      <div class="slider">
+        <label for="overlay-op">Overlay strength</label>
+        <input type="range" id="overlay-op" min="0" max="1" step="0.05" value="0.8">
+        <output for="overlay-op" id="overlay-op-out">80%</output>
+      </div>
+      <div class="slider">
+        <label for="sticker-amt">Stickers</label>
+        <input type="range" id="sticker-amt" min="0" max="3" step="0.1" value="1">
+        <output for="sticker-amt" id="sticker-amt-out">Normal</output>
+      </div>
+    </section>
+
+    <!-- Step 7 -->
+    <section class="step" aria-labelledby="s6">
+      <h2 id="s6"><span class="n">7</span>Colors, length and quality</h2>
+      <div class="field">
+        <span id="colors-label">Colors (2 to 4)</span>
+        <div class="row">
+          <label class="sr-only" for="preset">Color preset</label>
+          <select id="preset"></select>
+          <div class="colors" id="colors" role="group" aria-labelledby="colors-label"></div>
+          <button type="button" class="btn ghost small" id="add-color" aria-label="Add a color">+</button>
+          <button type="button" class="btn ghost small" id="remove-color" aria-label="Remove a color">&minus;</button>
+        </div>
+      </div>
+
+      <div class="slider">
+        <label for="duration">Length</label>
+        <input type="range" id="duration" min="5" max="60" step="1" value="15">
+        <output for="duration" id="dur-out">15 s</output>
+      </div>
+
+      <div class="grid2" style="margin-top:14px">
+        <label class="field"><span>Format</span>
+          <select id="aspect"></select>
+        </label>
+        <label class="field"><span>Start in the track</span>
+          <input type="text" id="start" value="auto" inputmode="decimal" aria-describedby="start-help">
+          <small class="note" id="start-help">"auto" jumps to the drop, or type seconds (e.g. 42)</small>
+        </label>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <span id="quality-label">Quality</span>
+        <div class="quality" id="quality" role="radiogroup" aria-labelledby="quality-label"></div>
+        <p class="note">The 3 s preview always uses the fast draft quality.</p>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn ghost" id="btn-preview">Preview 3 s</button>
+      <button type="button" class="btn primary" id="btn-render">Render video</button>
+    </div>
+  </form>
+
+  <section class="result" id="result" aria-live="polite" aria-label="Result">
+    <div class="phone">Your video will appear here.</div>
+  </section>
+</main>
+
+<script>
+const OPTIONS = {{ options | tojson }};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const D = OPTIONS.defaults;
+const hasStyle = (k) => OPTIONS.styles.some((s) => s.key === k);
+
+const state = {
+  background: "auto",          // "auto" = classic, a theme key, or "upload"
+  style: D.classic_style,
+  classicStyle: hasStyle(D.classic_style) ? D.classic_style : (OPTIONS.styles[0] || {}).key,
+  logoFx: new Set(D.classic_logo_fx),
+  fx: new Set(D.classic_fx),
+  quality: D.quality,
+};
+
+/* ---------- generic helpers ---------- */
+function hue(key) { let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function vizFor(key) {   // a generic, colorful thumbnail derived from the theme name
+  const h = hue(key), h2 = (h + 70) % 360, h3 = (h + 200) % 360;
+  return `radial-gradient(circle at 30% 30%, hsl(${h} 95% 60% / .9), transparent 55%),
+          radial-gradient(circle at 75% 70%, hsl(${h2} 95% 55% / .85), transparent 55%),
+          linear-gradient(135deg, hsl(${h3} 60% 12%), hsl(${h} 70% 18%))`;
+}
+function setupDrop(zone, input) {
+  const show = () => {
+    const f = input.files[0];
+    if (!f) return;
+    zone.classList.add("filled");
+    zone.querySelector("small").textContent = input.files.length > 1 ? `${input.files.length} files` : f.name;
+  };
+  zone.onclick = () => input.click();
+  input.onchange = show;
+  zone.ondragover = (e) => { e.preventDefault(); zone.classList.add("over"); };
+  zone.ondragleave = () => zone.classList.remove("over");
+  zone.ondrop = (e) => {
+    e.preventDefault(); zone.classList.remove("over");
+    if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(); }
+  };
+}
+function radioKeys(container) {   // arrow keys move between radio buttons
+  container.addEventListener("keydown", (e) => {
+    if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)) return;
+    const items = [...container.querySelectorAll('[role="radio"]')];
+    const i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = items[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length];
+    next.focus(); next.click();
+  });
+}
+function markRadio(container, key) {
+  container.querySelectorAll('[role="radio"]').forEach((el) => {
+    const on = el.dataset.key === key;
+    el.setAttribute("aria-checked", on); el.tabIndex = on ? 0 : -1;
+  });
+}
+
+/* ---------- step 1 ---------- */
+setupDrop($("drop-audio"), $("audio"));
+setupDrop($("drop-logo"), $("logo"));
+setupDrop($("drop-bg"), $("bgfile"));
+$("bgfile").accept = OPTIONS.limits.background_ext.join(",");
+setupDrop($("drop-overlay"), $("overlayfile"));
+setupDrop($("drop-stickers"), $("stickerfiles"));
+$("overlayfile").accept = OPTIONS.limits.background_ext.join(",");
+$("overlay-op").oninput = () => { $("overlay-op-out").textContent = Math.round($("overlay-op").value * 100) + "%"; };
+$("sticker-amt").oninput = () => {
+  const v = +$("sticker-amt").value;
+  $("sticker-amt-out").textContent = v === 0 ? "Off" : v < 0.7 ? "A few" : v <= 1.3 ? "Normal" : v <= 2.2 ? "Lots" : "Insane";
+};
+
+/* ---------- step 2: backgrounds ---------- */
+const bgBox = $("backgrounds");
+function bgCard(key, title, desc, viz, extraClass = "") {
+  return `<button type="button" role="radio" class="card ${extraClass}" data-key="${esc(key)}" aria-checked="false" title="${esc(desc)}">
+    <span class="viz" style="${viz ? `background:${viz}` : ""}"></span>
+    <span class="txt"><b>${esc(title)}</b><small>${esc(desc)}</small></span></button>`;
+}
+function classicViz() {
+  const p = OPTIONS.palettes[D.palette] || ["#ff2bd6", "#00e5ff"];
+  return `radial-gradient(circle at 50% 55%, ${p[0]}cc, transparent 45%), conic-gradient(from 0deg, ${p.join(",")}, ${p[0]})`;
+}
+bgBox.innerHTML =
+  bgCard("auto", "Classic (style only)", "Pure neon lights on black. Pick the light style in step 3.", classicViz()) +
+  OPTIONS.backgrounds.map((b) => bgCard(b.key, b.title, b.description, vizFor(b.key))).join("") +
+  bgCard("upload", "Upload your own", "Use your own photo or video clip as the background.", "", "upload");
+radioKeys(bgBox);
+bgBox.querySelectorAll(".card").forEach((el) => el.onclick = () => selectBackground(el.dataset.key));
+
+function selectBackground(key) {
+  state.background = key;
+  markRadio(bgBox, key);
+  $("upload-row").classList.toggle("show", key === "upload");
+  const theme = OPTIONS.backgrounds.find((b) => b.key === key);
+  const classic = key === "auto";
+  state.logoFx = new Set(theme ? theme.default_logo_fx : D.classic_logo_fx);
+  state.fx = new Set(theme ? theme.default_fx : D.classic_fx);
+  state.style = classic ? state.classicStyle : (hasStyle("none") ? "none" : "auto");
+  $("step-style").classList.toggle("dim", !classic);
+  $("style-hint").textContent = classic
+    ? "Neon lights drawn around your logo, synced to the beat."
+    : "Optional: extra neon lights on top of your background. \"None\" keeps the background clean.";
+  renderStyles();
+  renderChips("logofx", OPTIONS.logo_fx, state.logoFx);
+  renderChips("fx", OPTIONS.fx, state.fx);
+}
+
+/* ---------- step 3: styles ---------- */
+const styleBox = $("styles");
+function renderStyles() {
+  const list = [...OPTIONS.styles].sort((a, b) => (a.key === "none") - (b.key === "none"));   // "None" last
+  styleBox.innerHTML = list.map((s) =>
+    `<button type="button" role="radio" class="chip" data-key="${esc(s.key)}" aria-checked="false" title="${esc(s.description)}">${esc(s.title)}</button>`).join("");
+  markRadio(styleBox, state.style);
+  styleBox.querySelectorAll(".chip").forEach((el) => {
+    el.onclick = () => {
+      state.style = el.dataset.key;
+      if (state.background === "auto") state.classicStyle = state.style;
+      markRadio(styleBox, state.style); describeStyle();
+    };
+  });
+  describeStyle();
+}
+function describeStyle() {
+  const s = OPTIONS.styles.find((x) => x.key === state.style);
+  $("style-desc").textContent = s ? s.description : "";
+}
+radioKeys(styleBox);
+
+/* ---------- steps 4 and 5: effect chips ---------- */
+function renderChips(boxId, items, selected) {
+  const box = $(boxId), desc = $(boxId + "-desc");
+  if (!items.length) { box.innerHTML = '<span class="empty">No effects installed yet.</span>'; desc.textContent = ""; return; }
+  box.innerHTML = items.map((it) =>
+    `<button type="button" class="chip" data-key="${esc(it.key)}" aria-pressed="${selected.has(it.key)}" title="${esc(it.description)}">${esc(it.title)}</button>`).join("");
+  const describe = (it) => { desc.textContent = it ? `${it.title}: ${it.description}` : (selected.size ? "" : "None selected: no effect."); };
+  box.querySelectorAll(".chip").forEach((el) => {
+    const it = items.find((x) => x.key === el.dataset.key);
+    el.onclick = () => {
+      selected.has(it.key) ? selected.delete(it.key) : selected.add(it.key);
+      el.setAttribute("aria-pressed", selected.has(it.key));
+      describe(selected.has(it.key) ? it : null);
+    };
+    el.onmouseenter = el.onfocus = () => describe(it);
+  });
+  describe(null);
+}
+function intensityLabel(v) {
+  v = Number(v);
+  if (v === 0) return "Off";
+  return (v < 0.7 ? "Calm" : v <= 1.3 ? "Normal" : "Wild") + ` ${v.toFixed(1)}`;
+}
+const [iMin, iMax] = OPTIONS.limits.intensity;
+for (const id of ["logofx-int", "fx-int"]) {
+  $(id).min = iMin; $(id).max = iMax;
+  const upd = () => $(id + "-out").textContent = intensityLabel($(id).value);
+  $(id).oninput = upd; upd();
+}
+
+/* ---------- step 6 ---------- */
+$("preset").innerHTML = Object.keys(OPTIONS.palettes).map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+$("preset").value = D.palette in OPTIONS.palettes ? D.palette : Object.keys(OPTIONS.palettes)[0];
+function addColor(c) {
+  const i = document.createElement("input");
+  i.type = "color"; i.value = c; i.setAttribute("aria-label", `Color ${$("colors").children.length + 1}`);
+  $("colors").appendChild(i);
+}
+function setColors(list) { $("colors").innerHTML = ""; list.forEach(addColor); }
+$("preset").onchange = () => setColors(OPTIONS.palettes[$("preset").value]);
+$("add-color").onclick = () => { if ($("colors").children.length < 4) addColor("#ffffff"); };
+$("remove-color").onclick = () => { const c = $("colors"); if (c.children.length > 2) c.lastChild.remove(); };
+setColors(OPTIONS.palettes[$("preset").value]);
+
+const [dMin, dMax] = OPTIONS.limits.duration;
+$("duration").min = Math.max(1, Math.ceil(dMin)); $("duration").max = Math.floor(dMax); $("duration").value = D.duration;
+const durUpd = () => $("dur-out").textContent = `${$("duration").value} s`;
+$("duration").oninput = durUpd; durUpd();
+
+const ASPECT_LABELS = { "9:16": "9:16 vertical (TikTok, Reels)", "1:1": "1:1 square", "4:5": "4:5 feed post", "16:9": "16:9 landscape (YouTube)" };
+$("aspect").innerHTML = OPTIONS.aspects.map((a) => `<option value="${esc(a)}">${esc(ASPECT_LABELS[a] || a)}</option>`).join("");
+$("aspect").value = D.aspect;
+$("start").value = D.start;
+
+const qBox = $("quality");
+qBox.innerHTML = OPTIONS.qualities.map((q) =>
+  `<button type="button" role="radio" class="q" data-key="${esc(q.key)}" aria-checked="false"><b>${esc(q.title)}</b><small>${esc(q.description)}</small></button>`).join("");
+qBox.querySelectorAll(".q").forEach((el) => el.onclick = () => { state.quality = el.dataset.key; markRadio(qBox, state.quality); });
+radioKeys(qBox);
+markRadio(qBox, state.quality);
+
+selectBackground("auto");
+
+/* ---------- render ---------- */
+const out = $("result");
+function showError(msg) {
+  out.innerHTML = `<div class="msg error" role="alert">${esc(msg)}</div>`;
+  out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function go(preview) {
+  const audio = $("audio").files[0];
+  if (!audio) { showError("Add a track first (step 1)."); return; }
+  if (state.background === "upload" && !$("bgfile").files[0]) { showError("Add your background image or video (step 2), or pick a theme."); return; }
+  const fd = new FormData();
+  fd.append("audio", audio);
+  if ($("logo").files[0]) fd.append("logo", $("logo").files[0]);
+  if (state.background === "upload") fd.append("background_file", $("bgfile").files[0]);
+  fd.append("background", state.background);
+  if ($("overlayfile").files[0]) fd.append("overlay_file", $("overlayfile").files[0]);
+  [...$("stickerfiles").files].forEach((f) => fd.append("stickers", f));
+  fd.append("overlay_opacity", $("overlay-op").value);
+  fd.append("sticker_amount", $("sticker-amt").value);
+  fd.append("style", state.style);
+  fd.append("logo_fx", state.logoFx.size ? [...state.logoFx].join(",") : "none");
+  fd.append("logo_fx_intensity", $("logofx-int").value);
+  fd.append("fx", state.fx.size ? [...state.fx].join(",") : "none");
+  fd.append("fx_intensity", $("fx-int").value);
+  [...$("colors").children].forEach((i) => fd.append("colors", i.value));
+  fd.append("duration", $("duration").value);
+  fd.append("aspect", $("aspect").value);
+  fd.append("start", $("start").value.trim() || "auto");
+  fd.append("quality", state.quality);
+  fd.append("preview", preview ? "1" : "0");
+
+  $("btn-preview").disabled = $("btn-render").disabled = true;
+  out.innerHTML = '<div class="bar" role="progressbar" aria-label="Render progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barwrap"><div id="bar"></div></div><div class="msg" id="status">Uploading...</div>';
+  out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  try {
+    const res = await fetch("/api/render", { method: "POST", body: fd });
+    let data = {};
+    try { data = await res.json(); } catch (_) { /* not JSON */ }
+    if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
+    await poll(data.job);
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    $("btn-preview").disabled = $("btn-render").disabled = false;
+  }
+}
+
+async function poll(id) {
+  while (true) {
+    const res = await fetch(`/api/jobs/${id}`);
+    if (!res.ok) throw new Error("Lost track of the render job (was the app restarted?)");
+    const job = await res.json();
+    const pct = Math.round(job.progress * 100);
+    $("bar").style.width = `${pct}%`;
+    $("barwrap").setAttribute("aria-valuenow", pct);
+    $("status").textContent = job.message;
+    if (job.status === "error") throw new Error(job.message);
+    if (job.status === "done") {
+      out.innerHTML = `<video src="${esc(job.video)}" controls autoplay loop playsinline></video>
+        <a class="download" href="${esc(job.video)}" download>Download MP4</a>`;
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+}
+$("btn-preview").onclick = () => go(true);
+$("btn-render").onclick = () => go(false);
+</script>
+</body>
+</html>

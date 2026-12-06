@@ -1,5 +1,5 @@
-# Example neondrop config. Run it with:
-#   neondrop render -c examples/config.toml
+# Example dropcut config. Run it with:
+#   dropcut render -c examples/config.toml
 # Any CLI flag overrides the value here. Relative paths are relative to this file.
 
 [render]
@@ -7,7 +7,7 @@ audio = "assets/demo-track.mp3"
 logo = "assets/logo.png"
 output = "../outputs/example.mp4"
 
-style = "laser-storm"        # see `neondrop styles`
+style = "laser-storm"        # see `dropcut styles`
 palette = ["#ff2bd6", "#00e5ff", "#7c4dff"]   # 2-4 colors, or a preset name like "sunset"
 duration = 15                # seconds, 1-60
 start = "auto"               # seconds, or "auto" to jump to the drop

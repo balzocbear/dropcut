@@ -1,11 +1,11 @@
-<h1 align="center">neondrop</h1>
+<h1 align="center">DropCut</h1>
 
 <p align="center">
   <b>Turn any track + logo into a beat-synced vertical video for TikTok, Reels and Shorts. Locally, for free.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/thainange/neondrop/actions/workflows/ci.yml"><img src="https://github.com/thainange/neondrop/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/thainange/dropcut/actions/workflows/ci.yml"><img src="https://github.com/thainange/dropcut/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.12%2B-blue" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -74,7 +74,7 @@
 ---
 
 DJs, clubs, bars and indie artists post short music clips every day, but motion design is expensive and online
-generators add watermarks or take a subscription. **neondrop** runs on your own computer: give it an MP3 and a
+generators add watermarks or take a subscription. **dropcut** runs on your own computer: give it an MP3 and a
 transparent PNG logo, and it renders a 1080×1920 MP4 where everything moves *with* the music. Rings pump on the bass,
 shockwaves fire on every kick, lasers strobe on the drop.
 
@@ -110,11 +110,11 @@ You need **Python 3.12+** and **ffmpeg**.
 
 Open a **new** terminal afterwards so `ffmpeg` is on your PATH.
 
-### 2. Install neondrop
+### 2. Install dropcut
 
 ```bash
-git clone https://github.com/thainange/neondrop.git
-cd neondrop
+git clone https://github.com/thainange/dropcut.git
+cd dropcut
 python -m venv .venv
 ```
 
@@ -134,71 +134,71 @@ Then install and check:
 
 ```bash
 pip install -r requirements.txt -e .
-neondrop doctor
+dropcut doctor
 ```
 
-`neondrop doctor` confirms that ffmpeg is found. If it isn't, it tells you exactly how to install it.
-ffmpeg installed somewhere unusual? Set `NEONDROP_FFMPEG=/path/to/ffmpeg`.
+`dropcut doctor` confirms that ffmpeg is found. If it isn't, it tells you exactly how to install it.
+ffmpeg installed somewhere unusual? Set `DROPCUT_FFMPEG=/path/to/ffmpeg`.
 
 ## Usage
 
 ### Web UI
 
 ```bash
-neondrop web
+dropcut web
 ```
 
 Open <http://127.0.0.1:5000>, drop your track and logo, pick a style and colors, hit **Preview 3 s**, then **Render video**.
 
-<p align="center"><img src="docs/web-ui.png" width="820" alt="neondrop web UI"></p>
+<p align="center"><img src="docs/web-ui.png" width="820" alt="dropcut web UI"></p>
 
 ### Command line
 
 ```bash
 # simplest: neon-pulse, 15 s, 9:16
-neondrop render song.mp3 --logo logo.png
+dropcut render song.mp3 --logo logo.png
 
 # jump to the drop, 20 s of lasers in custom colors
-neondrop render song.mp3 -l logo.png -s laser-storm -p "#ff0055,#00e5ff" -d 20 --start auto
+dropcut render song.mp3 -l logo.png -s laser-storm -p "#ff0055,#00e5ff" -d 20 --start auto
 
 # square post, sunset palette
-neondrop render song.mp3 -l logo.png -s smoke-club -p sunset -a 1:1
+dropcut render song.mp3 -l logo.png -s smoke-club -p sunset -a 1:1
 
 # quick 3 s low-res preview
-neondrop render song.mp3 -l logo.png -s glitch --preview
+dropcut render song.mp3 -l logo.png -s glitch --preview
 
 # everything from a config file (CLI flags still win)
-neondrop render -c examples/config.toml
+dropcut render -c examples/config.toml
 
 # v2: a full background theme, with its own logo + screen effects picked for you
-neondrop render song.mp3 -l logo.png --bg manga --start auto
+dropcut render song.mp3 -l logo.png --bg manga --start auto
 
 # v2: mix and match: luxury background, gold colors, your logo shines and glows, lens flares
-neondrop render song.mp3 -l logo.png --bg luxury -p gold --logo-fx shine,neon-outline --fx lens-flare
+dropcut render song.mp3 -l logo.png --bg luxury -p gold --logo-fx shine,neon-outline --fx lens-flare
 
 # v2: your own image or video loop (stock footage, a club photo...) animated with the bass
-neondrop render song.mp3 -l logo.png --bg my-loop.mp4 --logo-fx rgb-split --fx zoom-blur,light-leak
+dropcut render song.mp3 -l logo.png --bg my-loop.mp4 --logo-fx rgb-split --fx zoom-blur,light-leak
 
 # overlay (dust, sparks, smoke on black...) pumping with the bass + stickers bursting out of the logo
-neondrop render song.mp3 -l logo.png --bg cyber --overlay sparks.mp4 --stickers my-stickers/
+dropcut render song.mp3 -l logo.png --bg cyber --overlay sparks.mp4 --stickers my-stickers/
 ```
 
 Other commands:
 
 ```bash
-neondrop backgrounds # list background themes
-neondrop logo-fx     # list logo effects ("vibrations")
-neondrop fx          # list screen effects
-neondrop styles      # list styles
-neondrop palettes    # list palette presets
-neondrop analyze song.mp3        # tempo, kicks, drops (add --json for details)
-neondrop doctor      # check ffmpeg
+dropcut backgrounds # list background themes
+dropcut logo-fx     # list logo effects ("vibrations")
+dropcut fx          # list screen effects
+dropcut styles      # list styles
+dropcut palettes    # list palette presets
+dropcut analyze song.mp3        # tempo, kicks, drops (add --json for details)
+dropcut doctor      # check ffmpeg
 ```
 
 Try it right away with the bundled example:
 
 ```bash
-neondrop render examples/assets/demo-track.mp3 -l examples/assets/logo.png --start auto
+dropcut render examples/assets/demo-track.mp3 -l examples/assets/logo.png --start auto
 ```
 
 ### Options
@@ -330,12 +330,12 @@ Maximum energy. All of these punch-zoom the whole frame on every kick.
 
 ### Make your own style
 
-A style is a single class. Drop it in `neondrop/styles/`, or ship it as a plugin package (see [CONTRIBUTING.md](CONTRIBUTING.md)):
+A style is a single class. Drop it in `dropcut/styles/`, or ship it as a plugin package (see [CONTRIBUTING.md](CONTRIBUTING.md)):
 
 ```python
 from PIL import ImageDraw
-from neondrop.styles import Style, register
-from neondrop.palette import scale
+from dropcut.styles import Style, register
+from dropcut.palette import scale
 
 @register
 class Heartbeat(Style):
@@ -357,7 +357,7 @@ The renderer adds bloom, the logo and encoding for you.
 
 1. **Analyze**: librosa loads the clip and computes per-frame features: band energies from the STFT, kick onsets from
    the low end only, beats and tempo, and drops (a calm section followed by a loud one).
-2. **Draw**: for each video frame the style paints lights on a black layer. neondrop adds a fast bloom glow, the
+2. **Draw**: for each video frame the style paints lights on a black layer. dropcut adds a fast bloom glow, the
    background, a vignette and the logo with its halo.
 3. **Encode**: raw frames are piped straight into ffmpeg, so no temporary images are written, and muxed with the
    audio as H.264 + AAC with `+faststart`, ready for social apps.
@@ -370,15 +370,15 @@ A 15 s 1080×1920 clip renders in about 1 to 2 minutes on a laptop CPU, dependin
 - [ ] Text overlays (event name, date, DJ lineup) with animated entrances
 - [ ] Background image or video under the effects
 - [ ] Batch mode: one track, all styles, or a folder of tracks
-- [ ] Beat-synced cuts for a folder of clips (`neondrop montage`)
+- [ ] Beat-synced cuts for a folder of clips (`dropcut montage`)
 - [ ] GPU rendering (moderngl) for 4K and real-time preview
-- [ ] Publish on PyPI (`pip install neondrop`) and a standalone Windows build
+- [ ] Publish on PyPI (`pip install dropcut`) and a standalone Windows build
 
 ## Contributing
 
 Contributions are very welcome, especially **new styles**! Read [CONTRIBUTING.md](CONTRIBUTING.md) to get set up
 in 5 minutes, and look for issues labeled
-[`good first issue`](https://github.com/thainange/neondrop/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+[`good first issue`](https://github.com/thainange/dropcut/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
 
 ## Credits
 

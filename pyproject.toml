@@ -3,8 +3,8 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "neondrop"
-version = "0.2.0"
+name = "dropcut"
+version = "0.3.0"
 description = "Turn any track + logo into a beat-synced vertical video for TikTok, Reels and Shorts."
 readme = "README.md"
 license = "MIT"
@@ -31,17 +31,17 @@ dependencies = [
 dev = ["pytest>=8"]
 
 [project.scripts]
-neondrop = "neondrop.cli:main"
+dropcut = "dropcut.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/thainange/neondrop"
-Issues = "https://github.com/thainange/neondrop/issues"
+Homepage = "https://github.com/thainange/dropcut"
+Issues = "https://github.com/thainange/dropcut/issues"
 
 [tool.setuptools.packages.find]
-include = ["neondrop*"]
+include = ["dropcut*"]
 
 [tool.setuptools.package-data]
-"neondrop.web" = ["templates/*.html", "static/*"]
+"dropcut.web" = ["templates/*.html", "static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

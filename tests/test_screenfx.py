@@ -6,11 +6,11 @@ import soundfile as sf
 from PIL import Image
 
 from conftest import SR, click_track
-from neondrop.analysis import analyze
-from neondrop.palette import parse_palette
-from neondrop.render import RenderOptions, iter_frames
-from neondrop.screenfx import SCREEN_FX
-from neondrop.styles.base import FrameContext
+from dropcut.analysis import analyze
+from dropcut.palette import parse_palette
+from dropcut.render import RenderOptions, iter_frames
+from dropcut.screenfx import SCREEN_FX
+from dropcut.styles.base import FrameContext
 
 BUILTIN = ["zoom-blur", "impact-frame", "light-leak", "strobe", "camera-shake", "ripple",
            "chroma-burst", "vhs", "lens-flare", "film-burn"]

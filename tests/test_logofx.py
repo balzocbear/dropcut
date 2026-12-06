@@ -3,9 +3,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from neondrop.analysis import analyze
-from neondrop.logofx import LOGO_FX
-from neondrop.render import RenderOptions, iter_frames
+from dropcut.analysis import analyze
+from dropcut.logofx import LOGO_FX
+from dropcut.render import RenderOptions, iter_frames
 
 EFFECTS = ["shake", "rgb-split", "glitch", "wobble", "tilt-3d", "echo", "shine", "hologram",
            "shatter", "neon-outline", "squash", "heartbeat"]

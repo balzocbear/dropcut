@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from neondrop.analysis import analyze
-from neondrop.render import RenderError, RenderOptions, iter_frames, render
-from neondrop.styles import Style, available_styles, get_style, register
+from dropcut.analysis import analyze
+from dropcut.render import RenderError, RenderOptions, iter_frames, render
+from dropcut.styles import Style, available_styles, get_style, register
 
 BUILTIN = ["neon-pulse", "shockwave", "laser-storm", "particle-burst", "glitch", "smoke-club",
            "hyperdrive", "synthwave", "thunderstrike", "vortex", "kaleidoscope", "supernova"]

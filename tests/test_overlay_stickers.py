@@ -8,13 +8,13 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from neondrop.analysis import analyze
-from neondrop.overlay import Overlay
-from neondrop.render import RenderError, RenderOptions, iter_frames
-from neondrop.stickers import MAX_STICKERS, StickerError, Stickers, find_sticker_files
-from neondrop.styles.base import FrameContext
-from neondrop.web import app as web_app
-from neondrop.web.app import create_app
+from dropcut.analysis import analyze
+from dropcut.overlay import Overlay
+from dropcut.render import RenderError, RenderOptions, iter_frames
+from dropcut.stickers import MAX_STICKERS, StickerError, Stickers, find_sticker_files
+from dropcut.styles.base import FrameContext
+from dropcut.web import app as web_app
+from dropcut.web.app import create_app
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")
 
@@ -167,7 +167,7 @@ def test_overlay_video_and_stickers_in_render(drop_wav, logo_png, sticker_dir, t
     assert len(frames) == features.n_frames
     diff = np.mean([np.abs(np.asarray(a, int) - np.asarray(b, int)).mean() for a, b in zip(frames, ref)])
     assert diff > 2
-    alive = [t for t in threading.enumerate() if t.name.startswith("neondrop-media") and t.is_alive()]
+    alive = [t for t in threading.enumerate() if t.name.startswith("dropcut-media") and t.is_alive()]
     assert alive == []
 
 

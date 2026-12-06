@@ -1,7 +1,7 @@
 import io
 import time
 
-from neondrop.web.app import create_app
+from dropcut.web.app import create_app
 
 
 def test_index_lists_styles(tmp_path):
@@ -40,11 +40,11 @@ import threading
 
 import pytest
 
-from neondrop.backgrounds import BACKGROUNDS
-from neondrop.logofx import LOGO_FX
-from neondrop.screenfx import SCREEN_FX
-from neondrop.screenfx.base import ScreenEffect
-from neondrop.web import app as web_app
+from dropcut.backgrounds import BACKGROUNDS
+from dropcut.logofx import LOGO_FX
+from dropcut.screenfx import SCREEN_FX
+from dropcut.screenfx.base import ScreenEffect
+from dropcut.web import app as web_app
 
 
 class _TestFx(ScreenEffect):

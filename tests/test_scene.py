@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from neondrop.analysis import analyze
-from neondrop.backgrounds import BACKGROUNDS
-from neondrop.backgrounds.base import Background
-from neondrop.logofx import LOGO_FX
-from neondrop.registry import Registry
-from neondrop.render import RenderError, RenderOptions, is_media_path, iter_frames, resolve_scene_names
+from dropcut.analysis import analyze
+from dropcut.backgrounds import BACKGROUNDS
+from dropcut.backgrounds.base import Background
+from dropcut.logofx import LOGO_FX
+from dropcut.registry import Registry
+from dropcut.render import RenderError, RenderOptions, is_media_path, iter_frames, resolve_scene_names
 
 
 def opts(**kw):
@@ -43,7 +43,7 @@ def test_media_paths_are_recognized():
 def test_registry_parse_list_and_names():
     assert LOGO_FX.parse_list("Pulse") == ["pulse"]
     assert LOGO_FX.parse_list(None) == [] and LOGO_FX.parse_list("off") == []
-    reg: Registry = Registry("neondrop.logofx", "thing", "neondrop.none")
+    reg: Registry = Registry("dropcut.logofx", "thing", "dropcut.none")
     with pytest.raises(ValueError):
         reg.register(type("NoName", (), {}))
 

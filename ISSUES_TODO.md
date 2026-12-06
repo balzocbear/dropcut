@@ -11,7 +11,7 @@ Ready-to-paste "good first issue" tickets. Create each with the labels `good fir
 Classic equalizer bars along the bottom of the frame (and mirrored at the top), reacting to the 32-band spectrum.
 
 **What to do**
-- Create `neondrop/styles/spectrum_bars.py` with a `SpectrumBars` style (`name = "spectrum-bars"`).
+- Create `dropcut/styles/spectrum_bars.py` with a `SpectrumBars` style (`name = "spectrum-bars"`).
 - Use `ctx.spectrum` (32 values in 0..1) for bar heights and `self.gradient(i / 31)` for colors.
 - Add small "peak caps" that fall slowly after each hit (keep them in `setup()` state).
 - Register it in `_BUILTINS`, add it to `tests/test_styles.py` and to the README table.
@@ -41,7 +41,7 @@ Venues want the event name or date under the logo, like `FRIDAY 12.12`.
 **Labels:** `good first issue`, `cli`
 
 **What to do**
-- Accept `--style all` (or a comma-separated list) in `neondrop render`.
+- Accept `--style all` (or a comma-separated list) in `dropcut render`.
 - Analyze the audio **once** and reuse the `Features` for each style (`iter_frames` already takes them).
 - Name outputs `<track>-<style>.mp4` and print a summary table at the end.
 - Add a test with two styles at tiny resolution.

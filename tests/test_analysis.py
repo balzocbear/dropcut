@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from neondrop.analysis import AnalysisError, analyze, find_best_start
+from dropcut.analysis import AnalysisError, analyze, find_best_start
 
 
 def test_features_have_one_value_per_frame(beat_wav):

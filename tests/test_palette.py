@@ -1,6 +1,6 @@
 import pytest
 
-from neondrop.palette import PRESETS, PaletteError, gradient, hex_to_rgb, parse_palette
+from dropcut.palette import PRESETS, PaletteError, gradient, hex_to_rgb, parse_palette
 
 
 def test_hex_parsing():

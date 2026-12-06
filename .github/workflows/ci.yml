@@ -25,5 +25,5 @@ jobs:
         if: runner.os != 'macOS'
         uses: FedericoCarboni/setup-ffmpeg@v3
       - run: pip install -r requirements-dev.txt -e .
-      - run: neondrop doctor
+      - run: dropcut doctor
       - run: pytest -q

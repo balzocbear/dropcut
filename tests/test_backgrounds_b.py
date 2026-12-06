@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from neondrop.analysis import analyze
-from neondrop.backgrounds import BACKGROUNDS
-from neondrop.render import RenderOptions, iter_frames
+from dropcut.analysis import analyze
+from dropcut.backgrounds import BACKGROUNDS
+from dropcut.render import RenderOptions, iter_frames
 
 THEMES = ["space", "fire", "ocean", "luxury", "anime"]
 
@@ -45,8 +45,8 @@ def test_background_renders_frames(name, aspect, palette, drop_wav, logo_png):
 @pytest.mark.parametrize("name", THEMES)
 def test_background_direct_render_sizes(name, drop_wav):
     """The background alone returns exactly its size, also at an odd supersampled size."""
-    from neondrop.palette import parse_palette
-    from neondrop.styles.base import FrameContext
+    from dropcut.palette import parse_palette
+    from dropcut.styles.base import FrameContext
 
     features = analyze(drop_wav, fps=10, start=6, duration=2)
     for size in ((180, 320), (270, 480)):

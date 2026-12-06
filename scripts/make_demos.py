@@ -19,11 +19,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from neondrop.analysis import analyze
-from neondrop.backgrounds import BACKGROUNDS
-from neondrop.ffmpeg import find_ffmpeg
-from neondrop.render import RenderOptions, render
-from neondrop.styles import available_styles
+from dropcut.analysis import analyze
+from dropcut.backgrounds import BACKGROUNDS
+from dropcut.ffmpeg import find_ffmpeg
+from dropcut.render import RenderOptions, render
+from dropcut.styles import available_styles
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO = ROOT / "examples" / "assets" / "demo-track.mp3"

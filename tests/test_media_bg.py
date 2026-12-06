@@ -7,17 +7,17 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from neondrop.analysis import analyze
-from neondrop.backgrounds.media import MediaBackground, MediaError
-from neondrop.palette import parse_palette
-from neondrop.render import RenderOptions, iter_frames
-from neondrop.styles.base import FrameContext
+from dropcut.analysis import analyze
+from dropcut.backgrounds.media import MediaBackground, MediaError
+from dropcut.palette import parse_palette
+from dropcut.render import RenderOptions, iter_frames
+from dropcut.styles.base import FrameContext
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")
 
 
 def _media_threads() -> list[threading.Thread]:
-    return [t for t in threading.enumerate() if t.name.startswith("neondrop-media") and t.is_alive()]
+    return [t for t in threading.enumerate() if t.name.startswith("dropcut-media") and t.is_alive()]
 
 
 @pytest.fixture

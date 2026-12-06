@@ -4,9 +4,9 @@ import subprocess
 
 import pytest
 
-from neondrop.cli import main
-from neondrop.ffmpeg import FFmpegNotFoundError, find_ffmpeg
-from neondrop.render import RenderError, RenderOptions, render
+from dropcut.cli import main
+from dropcut.ffmpeg import FFmpegNotFoundError, find_ffmpeg
+from dropcut.render import RenderError, RenderOptions, render
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")
 
@@ -31,7 +31,7 @@ def test_duration_limits(beat_wav):
 
 
 def test_missing_ffmpeg_message(monkeypatch):
-    monkeypatch.setenv("NEONDROP_FFMPEG", "")
+    monkeypatch.setenv("DROPCUT_FFMPEG", "")
     monkeypatch.setattr(shutil, "which", lambda _: None)
     with pytest.raises(FFmpegNotFoundError, match="winget install"):
         find_ffmpeg()
