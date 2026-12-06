@@ -21,8 +21,11 @@ jobs:
       - name: Install ffmpeg (macOS)
         if: runner.os == 'macOS'
         run: brew install ffmpeg
-      - name: Install ffmpeg (Linux / Windows)
-        if: runner.os != 'macOS'
+      - name: Install ffmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install ffmpeg (Windows)
+        if: runner.os == 'Windows'
         uses: FedericoCarboni/setup-ffmpeg@v3
       - run: pip install -r requirements-dev.txt -e .
       - run: dropcut doctor
